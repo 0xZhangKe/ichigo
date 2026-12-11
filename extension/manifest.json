@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Ichigo",
+  "version": "0.1.0",
+  "description": "改善 Mastodon 网页端的阅读体验，为加载失败的自定义 Emoji 显示占位图或恢复原图。",
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{
+    "matches": ["https://*/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }],
+  "options_ui": { "page": "options.html", "open_in_tab": true }
+}
