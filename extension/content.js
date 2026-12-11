@@ -1,5 +1,4 @@
 (async () => {
-  if (!document.getElementById("mastodon")) return;
   try {
     const confirmed = await chrome.runtime.sendMessage({ type: "checkMastodon" });
     if (confirmed !== true) return;
@@ -15,14 +14,16 @@
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text x="16" y="26" font-size="26" text-anchor="middle">🍓</text></svg>'
   );
   const handled = new WeakMap();
-  let repairOriginal = false;
+  let repairOriginal = true;
 
   const accountOrigins = new Map();
 
   function remoteAccount(user, host) {
     try {
       const url = new URL("https://" + host);
-      if (url.host === host.toLowerCase()) return { origin: url.origin, acct: user + "@" + host };
+      if (url.host === host.toLowerCase()) {
+        return { origin: url.origin, acct: user + "@" + host, username: user };
+      }
     } catch {
       // Invalid handle in page markup.
     }
@@ -35,7 +36,9 @@
     if (url.protocol !== "https:") return null;
     const account = url.pathname.match(/^\/(?:deck\/|web\/)?@([^/@]+)(?:@([^/@]+))?\/?$/);
     if (account?.[2]) return remoteAccount(account[1], account[2]);
-    if (account || /^\/users\/[^/]+\/?$/.test(url.pathname)) return { origin: url.origin };
+    if (account) return { origin: url.origin, username: account[1] };
+    const userPath = url.pathname.match(/^\/users\/([^/]+)\/?$/);
+    if (userPath) return { origin: url.origin, username: userPath[1] };
     return null;
   }
 
@@ -50,19 +53,19 @@
     const profile = new URL(account.url);
     if (account.acct?.toLowerCase() !== acct.toLowerCase() || profile.protocol !== "https:" ||
         profile.username || profile.password) throw new Error("Invalid account profile");
-    return profile.origin;
+    return { origin: profile.origin, username: account.username || acct.split("@")[0] };
   }
 
-  function sourceOrigin({ origin, acct }) {
-    if (!acct) return origin;
+  function sourceOrigin(account) {
+    if (!account.acct) return { origin: account.origin, username: account.username };
     // A federated handle can use a different domain from the server hosting the account.
-    if (!accountOrigins.has(acct)) {
-      accountOrigins.set(acct, lookupAccountOrigin(acct).catch(() => {
-        accountOrigins.delete(acct);
-        return origin;
+    if (!accountOrigins.has(account.acct)) {
+      accountOrigins.set(account.acct, lookupAccountOrigin(account.acct).catch(() => {
+        accountOrigins.delete(account.acct);
+        return { origin: account.origin, username: account.username };
       }));
     }
-    return accountOrigins.get(acct);
+    return accountOrigins.get(account.acct);
   }
 
   function emojiAccount(img) {
@@ -83,17 +86,26 @@
     const status = img.closest("article[data-id], .status, .detailed-status, .quoted-status, .status__wrapper");
     if (status) return accountFromLink(status.querySelector(authorSelector));
 
-    // Mastodon 5 also renders the original author's name in the detail column heading.
+    // Mastodon 5 also renders the original author's name in the detail column heading,
+    // or the profile owner's name in the profile column heading.
     const heading = img.closest("h1");
     if (heading) {
       const column = heading.closest("[class*='column__root'], .column");
       const post = column?.querySelector("article[data-variant='page'], .detailed-status");
       if (post) return accountFromLink(post.querySelector(authorSelector));
+      if (column?.querySelector(".account__header, .public-account-header, [class*='account_header__']")) {
+        const handle = column.querySelector("[class*='account_header__handleHelpButton']")?.textContent.trim();
+        const match = handle?.match(/^@?([^@\s]+)@([^@\s]+)$/);
+        return accountFromLink(location) || (match ? remoteAccount(match[1], match[2]) : null);
+      }
     }
 
-    const profile = img.closest(".account__header, .public-account-header");
+    const profile = img.closest(".account__header, .public-account-header, [class*='account_header__']");
     if (profile) {
-      return accountFromLink(location);
+      const column = profile.closest("[class*='column__root'], .column") || profile.parentElement;
+      const handle = column?.querySelector("[class*='account_header__handleHelpButton']")?.textContent.trim();
+      const match = handle?.match(/^@?([^@\s]+)@([^@\s]+)$/);
+      return accountFromLink(location) || (match ? remoteAccount(match[1], match[2]) : null);
     }
     return null;
   }
@@ -109,10 +121,10 @@
     const still = state.source === img.dataset.static || /\/static\//.test(state.source);
     let data;
     try {
-      const origin = await sourceOrigin(account);
+      const target = await sourceOrigin(account);
       if (!repairOriginal || revision !== state.revision || handled.get(img) !== state || img.src !== pendingImage) return;
       data = await chrome.runtime.sendMessage({
-        type: "resolveEmoji", origin, shortcode: state.code, still
+        type: "resolveEmoji", origin: target.origin, username: target.username, shortcode: state.code, still
       });
     } catch {
       data = null;
@@ -167,10 +179,10 @@
   chrome.storage.local.onChanged.addListener(changes => {
     if (!changes.repairOriginal) return;
     settingChanged = true;
-    setMode(changes.repairOriginal.newValue === true);
+    setMode(changes.repairOriginal.newValue !== false);
   });
   const settings = await chrome.storage.local.get("repairOriginal");
-  if (!settingChanged) repairOriginal = settings.repairOriginal === true;
+  if (!settingChanged) repairOriginal = settings.repairOriginal !== false;
 
   // Allow Mastodon's own error handler to switch to another image first.
   document.addEventListener("error", event => {

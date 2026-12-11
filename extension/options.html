@@ -13,8 +13,34 @@
     <section aria-labelledby="emoji-heading">
       <h2 id="emoji-heading">自定义 Emoji</h2>
       <label><input id="repair" type="checkbox" aria-describedby="help" disabled> 加载失败时尝试修复原图</label>
-      <p id="help">默认显示草莓占位图。开启后，Ichigo 会从来源实例查找图片，实例的 Emoji 列表会在本机缓存 24 小时。</p>
+      <p id="help">默认开启。加载失败时，Ichigo 会从来源实例查找图片，实例的 Emoji 列表和图片会在本机缓存 24 小时；关闭后仅显示草莓占位图。</p>
       <p id="status" role="status"></p>
+    </section>
+    <section aria-labelledby="instances-heading">
+      <h2 id="instances-heading">启用的实例</h2>
+      <p>只有在已添加到以下列表的实例页面才会启用 Ichigo。默认包含 https://m.cmx.im。</p>
+      <form id="instance-form">
+        <label for="origin">实例地址</label>
+        <div class="form-row">
+          <input id="origin" type="text" inputmode="url" placeholder="m.cmx.im 或 https://example.com" required>
+          <button type="submit">添加</button>
+        </div>
+      </form>
+      <p id="instance-status" role="status"></p>
+      <ul id="instance-list" aria-live="polite"></ul>
+    </section>
+    <section aria-labelledby="cache-heading">
+      <h2 id="cache-heading">缓存管理</h2>
+      <p>包含 Emoji 列表缓存与 Emoji 图片缓存。</p>
+      <div class="cache-summary">
+        <span>当前缓存大小：<strong id="cache-size">未统计</strong></span>
+        <div class="cache-actions">
+          <button id="refresh-cache" type="button">查看缓存大小</button>
+          <button id="clear-cache" type="button">清理缓存</button>
+        </div>
+      </div>
+      <p id="cache-detail" class="cache-detail"></p>
+      <p id="cache-status" role="status"></p>
     </section>
   </main>
 </body>
