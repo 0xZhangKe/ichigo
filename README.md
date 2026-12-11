@@ -4,7 +4,7 @@ Ichigo（いちご）在日语中意为「草莓」。这是一个改善 Mastodo
 
 ## 本地加载
 
-1. [打开下载页面](https://github.com/0xZhangKe/ichigo/releases/tag/0.1.0)，选择 ichigo-0.1.0.zip 并且下载到本地。
+1. [下载安装包](https://github.com/0xZhangKe/ichigo/releases/download/0.1.0/ichigo-0.1.0.zip)。
 2. 解压缩 zip 包。
 3. 在 Chrome 中打开 `chrome://extensions/`，开启「开发者模式」。
 4. 点击 Load unpacked/加载已解压的扩展程序，并选择刚刚解压的 ichigo-0.1.0 文件夹。
