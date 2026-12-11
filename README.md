@@ -4,9 +4,11 @@ Ichigo（いちご）在日语中意为「草莓」。这是一个改善 Mastodo
 
 ## 本地加载
 
-1. 在 Chrome 中打开 `chrome://extensions/`，开启「开发者模式」。
-2. 点击「加载已解压的扩展程序」，选择本仓库的 [extension](./extension/) 目录。扩展使用 Manifest V3，无需安装依赖或构建。
-3. 刷新已打开的 Mastodon 页面。更新扩展代码后，先在扩展列表中点击 Ichigo 的重新加载按钮，再刷新页面。
+1. [打开下载页面](https://github.com/0xZhangKe/ichigo/releases/tag/0.1.0)，选择 ichigo-0.1.0.zip 并且下载到本地。
+2. 解压缩 zip 包。
+3. 在 Chrome 中打开 `chrome://extensions/`，开启「开发者模式」。
+4. 点击 Load unpacked/加载已解压的扩展程序，并选择刚刚解压的 ichigo-0.1.0 文件夹。
+5. 刷新已打开的 Mastodon 页面即可使用。
 
 ## Emoji 显示与修复
 
