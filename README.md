@@ -2,7 +2,7 @@
 
 Ichigo（いちご）在日语中意为「草莓」。这是一个改善 Mastodon 网页端阅读体验的 Chrome 扩展。目前支持为加载失败的自定义 Emoji 显示占位图或恢复原图。
 
-## 本地加载
+## 安装使用
 
 1. [下载安装包](https://github.com/0xZhangKe/ichigo/releases/download/0.1.0/ichigo-0.1.0.zip)
 2. 解压缩 zip 包
